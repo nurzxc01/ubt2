@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>ENT.Master Elite 2026 — Подготовка к ЕНТ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+    <!-- App shell -->
+    <div id="app">
+        <!-- Onboarding / Profile Setup -->
+        <div id="modal-overlay" class="modal-overlay hidden" aria-hidden="true">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+                <div class="modal-head">
+                    <div class="brand">
+                        <div class="brand-logo">E</div>
+                        <div>
+                            <div class="brand-title">ENT.Master Elite</div>
+                            <div class="brand-subtitle">Подготовка к ЕНТ • Казахстан • 2026</div>
+                        </div>
+                    </div>
+                    <button class="icon-btn" id="modal-close" aria-label="Закрыть окно">✕</button>
+                </div>
+                <div class="modal-body">
+                    <h2 id="modal-title">Быстрая настройка</h2>
+                    <p class="muted">Это локальная демо‑версия: прогресс сохраняется на этом устройстве (в браузере).</p>
+
+                    <div class="form-grid">
+                        <label class="field">
+                            <span class="label">Имя</span>
+                            <input id="setup-name" class="input" placeholder="Например: Адлет" maxlength="24" />
+                        </label>
+                        <label class="field">
+                            <span class="label">Класс</span>
+                            <select id="setup-grade" class="input">
+                                <option value="9">9 класс</option>
+                                <option value="10">10 класс</option>
+                                <option value="11" selected>11 класс</option>
+                            </select>
+                        </label>
+                        <label class="field">
+                            <span class="label">Город (необязательно)</span>
+                            <input id="setup-city" class="input" placeholder="Например: Алматы" maxlength="32" />
+                        </label>
+                        <label class="field">
+                            <span class="label">Дневной план</span>
+                            <select id="setup-plan" class="input">
+                                <option value="20">Лайт — 20 вопросов</option>
+                                <option value="50" selected>Норма — 50 вопросов</option>
+                                <option value="100">Hardcore — 100 вопросов</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="pill-row">
+                        <button class="pill" data-plan="20">Лайт</button>
+                        <button class="pill active" data-plan="50">Норма</button>
+                        <button class="pill" data-plan="100">Hardcore</button>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button class="btn ghost" id="setup-reset">Сбросить данные</button>
+                        <button class="btn primary" id="setup-save">Начать подготовку</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <div class="brand-mini">
+                    <div class="brand-logo sm">E</div>
+                    <div>
+                        <div class="brand-title">ENT.MASTER</div>
+                        <div class="brand-subtitle">Elite 2026</div>
+                    </div>
+                </div>
+                <button id="open-setup" class="btn tiny ghost">Профиль</button>
+            </div>
+
+            <nav class="nav" id="nav">
+                <button class="nav-link active" data-view="dashboard">
+                    <span class="nav-ico">📊</span><span>Личный кабинет</span>
+                </button>
+                <button class="nav-link" data-view="trainer">
+                    <span class="nav-ico">✍️</span><span>Тренажёр</span>
+                </button>
+                <button class="nav-link" data-view="ai">
+                    <span class="nav-ico">🧠</span><span>ИИ и ошибки</span>
+                </button>
+                <button class="nav-link" data-view="career">
+                    <span class="nav-ico">🚀</span><span>Профориентация</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="goal-card">
+                    <div class="goal-top">
+                        <div>
+                            <div class="muted xs">Цель дня</div>
+                            <div class="goal-text" id="goal-text">0 / 50</div>
+                        </div>
+                        <span class="chip" id="streak-chip">Streak: 0</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" id="goal-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="muted xs" id="goal-hint">Сделай 50 сегодня — и streak вырастет.</div>
+                </div>
+
+                <div class="mini-cards">
+                    <div class="mini">
+                        <div class="muted xs">Сегодня</div>
+                        <div class="mini-val" id="mini-today">0</div>
+                    </div>
+                    <div class="mini">
+                        <div class="muted xs">Точность</div>
+                        <div class="mini-val" id="mini-acc">0%</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <div class="view-title" id="view-title">Личный кабинет</div>
+                    <div class="breadcrumb muted" id="view-subtitle">Сводка • Прогресс • Рекомендации</div>
+                </div>
+                <div class="topbar-right">
+                    <button class="btn tiny ghost" id="lang-toggle" title="Переключить язык">RU</button>
+                    <div class="xp">
+                        <div class="xp-top">
+                            <span class="badge" id="rank-badge">LEVEL 1</span>
+                            <span class="muted xs" id="rank-name">Новичок</span>
+                        </div>
+                        <div class="xp-val" id="xp-val">0 XP</div>
+                    </div>
+                    <div class="avatar" id="avatar">A</div>
+                </div>
+            </header>
+
+            <div class="content">
+                <section class="view active" id="view-dashboard">
+                    <div class="grid stats">
+                        <div class="card">
+                            <div class="card-kicker muted">Текущий уровень</div>
+                            <div class="card-big" id="dash-level">1</div>
+                            <div class="muted xs" id="dash-next">До следующего: 500 XP</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-kicker muted">Средний балл (из 140)</div>
+                            <div class="card-big" id="dash-score">0</div>
+                            <div class="muted xs">Оценка по точности за последние ответы</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-kicker muted">Решено всего</div>
+                            <div class="card-big" id="dash-total">0</div>
+                            <div class="muted xs">Все попытки учитываются</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-kicker muted">Решено сегодня</div>
+                            <div class="card-big" id="dash-today">0</div>
+                            <div class="muted xs" id="dash-plan">План: 50</div>
+                        </div>
+                    </div>
+
+                    <div class="grid two">
+                        <div class="card">
+                            <div class="card-head">
+                                <div>
+                                    <div class="card-title">🤖 ИИ‑аналитика</div>
+                                    <div class="muted xs">Авто‑отчёт по слабым местам и план на сегодня</div>
+                                </div>
+                                <button class="btn ghost" id="ai-refresh">Обновить анализ</button>
+                            </div>
+                            <div class="ai-report" id="ai-report">
+                                Начни решать тесты — и я соберу твой профиль знаний (по предметам, темам и ошибкам).
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-head">
+                                <div>
+                                    <div class="card-title">📌 Мастерство по предметам</div>
+                                    <div class="muted xs">Точность (последние 50 ответов)</div>
+                                </div>
+                                <button class="btn ghost" id="open-trainer">Перейти в тренажёр</button>
+                            </div>
+                            <div id="mastery-list" class="mastery-list"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <div>
+                                <div class="card-title">🏆 Достижения</div>
+                                <div class="muted xs">Мотивация + streak + мини‑ивенты</div>
+                            </div>
+                        </div>
+                        <div id="achievements" class="achievements"></div>
+                    </div>
+                </section>
+
+                <section class="view" id="view-trainer">
+                    <div class="card">
+                        <div class="card-head">
+                            <div>
+                                <div class="card-title">✍️ Тренажёр ЕНТ</div>
+                                <div class="muted xs">Выбери предмет и режим: практика, экзамен, ошибки, слабые темы</div>
+                            </div>
+                            <div class="row">
+                                <button class="btn ghost" id="trainer-open-mistakes">Мои ошибки</button>
+                                <button class="btn primary" id="trainer-start-daily">Дневной план</button>
+                            </div>
+                        </div>
+
+                        <div class="trainer-grid">
+                            <div>
+                                <div class="muted xs">Предмет</div>
+                                <div id="subject-grid" class="subject-grid"></div>
+                            </div>
+                            <div>
+                                <div class="muted xs">Режим</div>
+                                <div class="mode-grid" id="mode-grid">
+                                    <button class="mode active" data-mode="practice">
+                                        <div class="mode-title">Практика</div>
+                                        <div class="muted xs">10–25 вопросов, случайно</div>
+                                    </button>
+                                    <button class="mode" data-mode="exam">
+                                        <div class="mode-title">Экзамен</div>
+                                        <div class="muted xs">50 вопросов, таймер</div>
+                                    </button>
+                                    <button class="mode" data-mode="mistakes">
+                                        <div class="mode-title">Работа над ошибками</div>
+                                        <div class="muted xs">Только неправильные</div>
+                                    </button>
+                                    <button class="mode" data-mode="weak">
+                                        <div class="mode-title">Слабые темы</div>
+                                        <div class="muted xs">Где точность ниже</div>
+                                    </button>
+                                </div>
+
+                                <div class="trainer-settings">
+                                    <label class="field">
+                                        <span class="label">Количество вопросов</span>
+                                        <input id="trainer-count" class="input" type="number" min="5" max="60" value="15" />
+                                    </label>
+                                    <label class="field">
+                                        <span class="label">Сложность</span>
+                                        <select id="trainer-difficulty" class="input">
+                                            <option value="any" selected>Любая</option>
+                                            <option value="1">Лёгкая</option>
+                                            <option value="2">Средняя</option>
+                                            <option value="3">Сложная</option>
+                                        </select>
+                                    </label>
+                                    <label class="field">
+                                        <span class="label">Показывать объяснение</span>
+                                        <select id="trainer-explain" class="input">
+                                            <option value="on" selected>Да</option>
+                                            <option value="off">Нет</option>
+                                        </select>
+                                    </label>
+                                    <button class="btn primary" id="trainer-start">Начать</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quiz hidden" id="quiz">
+                        <div class="card quiz-card">
+                            <div class="quiz-top">
+                                <div>
+                                    <div class="muted xs" id="quiz-meta">—</div>
+                                    <div class="quiz-question" id="quiz-question">—</div>
+                                </div>
+                                <div class="quiz-top-right">
+                                    <span class="chip" id="quiz-timer">⏱ 00:00</span>
+                                    <button class="btn tiny ghost" id="quiz-exit">Выйти</button>
+                                </div>
+                            </div>
+                            <div id="quiz-options" class="quiz-options"></div>
+                            <div class="quiz-explain hidden" id="quiz-explain">
+                                <div class="muted xs">Объяснение</div>
+                                <div id="quiz-explain-text" class="explain-text"></div>
+                                <div class="row right">
+                                    <button class="btn ghost" id="quiz-bookmark">В закладки</button>
+                                </div>
+                            </div>
+                            <div class="quiz-bottom">
+                                <div class="muted xs" id="quiz-progress">—</div>
+                                <div class="row">
+                                    <button class="btn ghost" id="quiz-skip">Пропустить</button>
+                                    <button class="btn primary" id="quiz-next" disabled>Следующий</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="view" id="view-ai">
+                    <div class="grid two">
+                        <div class="card">
+                            <div class="card-head">
+                                <div>
+                                    <div class="card-title">🧠 ИИ‑разбор ошибок</div>
+                                    <div class="muted xs">Список слабых вопросов + персональный план</div>
+                                </div>
+                                <button class="btn ghost" id="ai-open-mistakes">Открыть ошибки</button>
+                            </div>
+                            <div id="ai-mistakes" class="mistakes"></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-head">
+                                <div>
+                                    <div class="card-title">💬 ИИ‑чат (демо)</div>
+                                    <div class="muted xs">Объясняет темы и подсказывает, что повторить</div>
+                                </div>
+                                <button class="btn ghost" id="ai-clear-chat">Очистить</button>
+                            </div>
+                            <div class="chat" id="chat"></div>
+                            <div class="chat-input">
+                                <input id="chat-text" class="input" placeholder="Например: Объясни дискриминант или 1465 год..." />
+                                <button class="btn primary" id="chat-send">Отправить</button>
+                            </div>
+                            <div class="muted xs">Важно: это локальная демо‑логика. При желании можно подключить настоящий API ИИ на сервере.</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="view" id="view-career">
+                    <div class="card">
+                        <div class="card-head">
+                            <div>
+                                <div class="card-title">🚀 Профориентация</div>
+                                <div class="muted xs">Интересы + сильные предметы → направления, профессии, ВУЗы</div>
+                            </div>
+                            <div class="row">
+                                <button class="btn ghost" id="career-take-test">Мини‑опрос</button>
+                                <button class="btn primary" id="career-recommend">Рекомендации</button>
+                            </div>
+                        </div>
+
+                        <div class="grid two">
+                            <div>
+                                <div class="card soft">
+                                    <div class="card-title">Твои сильные стороны (по статистике)</div>
+                                    <div id="career-strengths" class="chips"></div>
+                                </div>
+                                <div class="card soft">
+                                    <div class="card-title">Направления</div>
+                                    <div id="career-majors" class="major-list"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="card soft">
+                                    <div class="card-title">ВУЗы (фильтр)</div>
+                                    <div class="filters">
+                                        <select id="uni-city" class="input">
+                                            <option value="any" selected>Любой город</option>
+                                        </select>
+                                        <select id="uni-field" class="input">
+                                            <option value="any" selected>Любое направление</option>
+                                        </select>
+                                        <select id="uni-minscore" class="input">
+                                            <option value="0" selected>Любой порог</option>
+                                            <option value="80">от 80</option>
+                                            <option value="100">от 100</option>
+                                            <option value="120">от 120</option>
+                                        </select>
+                                    </div>
+                                    <div id="uni-list" class="uni-list"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Toasts -->
+        <div id="toasts" class="toasts" aria-live="polite" aria-atomic="true"></div>
+    </div>
+
+    <!-- Data + Modules (no build tools needed) -->
+    <script src="./ui.js"></script>
+    <script src="./i18n.js"></script>
+    <script src="./storage.js"></script>
+    <script src="./data_questions.js"></script>
+    <script src="./data_questions_kk.js"></script>
+    <script src="./data_universities.js"></script>
+    <script src="./dashboard.js"></script>
+    <script src="./trainer.js"></script>
+    <script src="./ai.js"></script>
+    <script src="./career.js"></script>
+    <script src="./app.js"></script>
+</body>
+</html>
